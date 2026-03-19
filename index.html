@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenHanako vs OpenClaw — 深度对比分析</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --border: #1e1e2e;
+    --text: #e0e0e8;
+    --text2: #8888a0;
+    --accent-h: #f472b6;
+    --accent-c: #60a5fa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.8;
+    padding: 2rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent-h), var(--accent-c));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .sub { color: var(--text2); font-size: 0.95rem; }
+  .hero .meta { margin-top: 1rem; color: var(--text2); font-size: 0.85rem; }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 2.5rem 0 1rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--accent-h);
+  }
+  p { margin: 0.5rem 0; color: var(--text); }
+  .note { font-size: 0.88rem; color: var(--text2); margin: 0.3rem 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #16161f; font-weight: 600; white-space: nowrap; }
+  td { background: var(--card); }
+  td.dim { color: var(--text2); font-size: 0.85rem; }
+  td.tag-h { color: var(--accent-h); }
+  td.tag-c { color: var(--accent-c); }
+  tr:hover td { background: #18182a; }
+
+  .verdict {
+    background: linear-gradient(135deg, #1a1028, #101828);
+    border: 1px solid #2a2050;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+  }
+  .verdict .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent-h);
+    margin-bottom: 0.5rem;
+  }
+  .verdict p { margin: 0.3rem 0; }
+
+  .w-h { color: var(--accent-h); font-weight: 600; }
+  .w-c { color: var(--accent-c); font-weight: 600; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .tag-desktop { background: #2d1f3d; color: #c084fc; }
+  .tag-cli { background: #1f2d3d; color: #7dd3fc; }
+  .tag-gui { background: #1f3d2d; color: #6ee7b7; }
+  .tag-mobile { background: #3d2d1f; color: #fcd34d; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+  }
+  .summary-card h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+  }
+  .summary-card.hanako { border-top: 3px solid var(--accent-h); }
+  .summary-card.claw { border-top: 3px solid var(--accent-c); }
+  .summary-card ul { margin: 0.3rem 0 0 1.2rem; }
+  .summary-card li { margin: 0.2rem 0; color: var(--text); font-size: 0.88rem; }
+  .summary-card .pro { color: var(--green); }
+  .summary-card .con { color: var(--red); }
+
+  .footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 0.85rem;
+  }
+
+  .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 2rem; margin: 1.5rem 0; }
+  .toc h3 { margin-top: 0; font-size: 1rem; color: var(--accent-h); }
+  .toc ol { margin: 0.5rem 0 0 1.5rem; }
+  .toc li { margin: 0.3rem 0; font-size: 0.9rem; }
+  .toc a { color: var(--text2); text-decoration: none; }
+  .toc a:hover { color: var(--accent-c); }
+
+  @media (max-width: 700px) {
+    body { padding: 1rem; }
+    .hero h1 { font-size: 1.5rem; }
+    table { font-size: 0.8rem; }
+    th, td { padding: 0.4rem 0.5rem; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>OpenHanako vs OpenClaw</h1>
+  <div class="sub">开源 AI Agent 桌面助手 · 深度对比分析</div>
+  <div class="meta">更新于 2026-03-19 · 基于最新源码与公开文档</div>
+</div>
+
+<nav class="toc">
+  <h3>目录</h3>
+  <ol>
+    <li><a href="#tldr">TL;DR 一句话结论</a></li>
+    <li><a href="#overview">项目概览</a></li>
+    <li><a href="#arch">架构与产品形态</a></li>
+    <li><a href="#models">模型与 API 支持</a></li>
+    <li><a href="#skills">技能系统</a></li>
+    <li><a href="#memory">记忆系统</a></li>
+    <li><a href="#persona">人格与意识系统</a></li>
+    <li><a href="#multiagent">多 Agent 协作</a></li>
+    <li><a href="#security">安全与沙盒</a></li>
+    <li><a href="#ux">用户体验</a></li>
+    <li><a href="#summary">选型建议</a></li>
+  </ol>
+</nav>
+
+<!-- Section 0: TL;DR -->
+<h2 id="tldr">TL;DR — 一句话结论</h2>
+<div class="verdict">
+  <div class="label">核心判断</div>
+  <p><strong>OpenClaw</strong> 是一个 <span class="w-c">32万 Star 的巨型开源项目</span>，定位多频道 AI 消息网关，架构偏向 CLI + Gateway 轻量模式，面向开发者和技术用户，生态成熟、功能覆盖面极广。</p>
+  <p><strong>OpenHanako</strong> 是一个 <span class="w-h">351 Star 的个人项目</span>，定位"有灵魂的私人 AI 助理"，全量 Electron 桌面 GUI，面向普通用户，在人格系统、记忆衰减、书桌交互上有独到设计。</p>
+  <p style="margin-top:0.8rem;">两者共享 Pi SDK 底层且技能生态兼容（ClawHub），但<strong>不是 Fork 关系</strong>，是完全独立的项目。规模、定位、目标用户都不同，不存在直接替代关系。</p>
+</div>
+
+<div class="summary-grid">
+  <div class="summary-card hanako">
+    <h3 class="w-h">OpenHanako 适合你，如果…</h3>
+    <ul>
+      <li>你更看重 <span class="pro">图形界面和交互体验</span></li>
+      <li>你是普通用户，想<select>零配置</select>开始用 AI 助手</li>
+      <li>你在意 Agent 的"人格"和"记忆连续性"</li>
+      <li>你想要书桌+便签这种<select>异步协作</select>工作流</li>
+      <li>你在 macOS 上，想要<select>一键安装</select>的桌面应用</li>
+      <li>你希望 Agent 有"意识流"式的回复风格</li>
+    </ul>
+  </div>
+  <div class="summary-card claw">
+    <h3 class="w-c">OpenClaw 适合你，如果…</h3>
+    <ul>
+      <li>你是开发者，熟悉 <span class="pro">CLI 和命令行操作</span></li>
+      <li>你需要<select>20+ 个消息平台</select>的 AI 接入</li>
+      <li>你想把 AI Agent 部署在<select>服务器</select>上远程使用</li>
+      <li>你需要<select>语音唤醒</select>和手机端控制</li>
+      <li>你追求生态成熟度和社区活跃度</li>
+      <li>你需要 <span class="pro">Tailscale 网络隧道</span>安全访问</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Section 1: 项目概览 -->
+<h2 id="overview">1. 项目概览</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>GitHub</th><td>liliMozi/openhanako</td><td>openclaw/openclaw</td></tr>
+  <tr><th>⭐ Stars</th><td class="tag-h"><strong>351</strong></td><td class="tag-c"><strong>324,444</strong></td></tr>
+  <tr><th>🍴 Forks</th><td>41</td><td>62,576</td></tr>
+  <tr><th>协议</th><td>Apache 2.0</td><td>MIT</td></tr>
+  <tr><th>最新版本</th><td>v0.43.2（2026-03-19）</td><td>2026.3.14</td></tr>
+  <tr><th>主语言</th><td>JS 49.7% / TS 27.1%</td><td>TypeScript</td></tr>
+  <tr><th>作者</th><td>liliMozi（个人开发者）</td><td>OpenClaw 组织（18+ 成员）</td></tr>
+  <tr><th>赞助商</th><td>无</td><td>OpenAI, Vercel, Blacksmith, Convex</td></tr>
+  <tr><th>核心定位</th><td>有记忆、有灵魂的私人 AI 助理</td><td>多频道 AI 消息网关</td></tr>
+  <tr><th>目标用户</th><td><span class="tag tag-desktop">普通用户</span> 非技术背景</td><td><span class="tag tag-cli">开发者</span> / 技术用户</td></tr>
+  <tr><th>npm 下载</th><td>N/A（桌面应用）</td><td>大量周下载</td></tr>
+</table>
+<div class="note">⚠️ OpenClaw 的 324k Star 在 GitHub 所有仓库中属于顶级热度，与 React、Vue 等项目在同一量级。OpenHanako 则是一个处于早期快速迭代的个人项目。</div>
+
+<!-- Section 2: 架构与形态 -->
+<h2 id="arch">2. 架构与产品形态</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>产品形态</th><td><span class="tag tag-desktop">Electron 桌面应用</span><br>完整 GUI，安装即用</td><td><span class="tag tag-cli">CLI + Gateway</span><br>命令行守护进程 + Web UI</td></tr>
+  <tr><th>前端框架</th><td>React 19 + Vite 7 + Zustand 5</td><td>无前端框架（纯 WebSocket）</td></tr>
+  <tr><th>服务端</th><td>Fastify 5 + better-sqlite3 (WAL)</td><td>Node.js 单进程 Gateway</td></tr>
+  <tr><th>桌面支持</th><td>macOS (Apple Silicon) ✅<br>Windows 🟡 Beta<br>Linux 计划中</td><td>不提供桌面应用<br>通过 Web UI 或终端操作</td></tr>
+  <tr><th>移动端</th><td>❌ 暂无</td><td><span class="tag tag-mobile">iOS / Android</span><br>手机作为 Agent 扩展节点</td></tr>
+  <tr><th>Agent Runtime</th><td>直接依赖 Pi SDK npm 包<br>(@mariozechner/pi-coding-agent)</td><td>自建 Runtime<br>仅复用 pi-mono 的 models/tools 层</td></tr>
+  <tr><th>系统要求</th><td>Node.js ≥ 20</td><td>Node.js ≥ 22</td></tr>
+  <tr><th>安装方式</th><td>下载 .dmg / .exe 安装</td><td>npm install -g openclaw</td></tr>
+  <tr><th>技术栈</th><td>Electron 38 / React 19 / Fastify 5<br>better-sqlite3 / Zustand 5</td><td>TypeScript / Node.js<br>Gateway + WebSocket</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">形态对比判断</div>
+  <p><span class="w-c">OpenClaw</span> 的架构更轻量、更灵活——CLI + Gateway 模式天然适合服务器部署和远程访问。<span class="w-h">OpenHanako</span> 的 Electron 全量桌面应用提供了更完整的 GUI 体验，但代价是更重的资源占用和更有限的平台覆盖。</p>
+  <p>如果你需要 <strong>图形界面、拖拽文件、预览面板</strong>——选 Hanako。如果你需要 <strong>服务器部署、headless 运行、手机控制</strong>——选 OpenClaw。</p>
+</div>
+
+<!-- Section 3: 模型支持 -->
+<h2 id="models">3. 模型与 API 支持</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>协议</th><td>OpenAI 兼容协议</td><td>OpenAI 兼容协议</td></tr>
+  <tr><th>模型架构</th><td><strong>三模型分离</strong><br>· 对话模型（主聊天）<br>· 小工具模型（摘要/轻量任务）<br>· 大工具模型（记忆编译/深度分析）</td><td>按会话/路由配置模型<br>不同频道可使用不同模型</td></tr>
+  <tr><th>预置模型数</th><td>60+ 模型（known-models.json）</td><td>支持全部 OpenAI 兼容模型</td></tr>
+  <tr><th>主要提供商</th><td>OpenAI, Anthropic, Google, DeepSeek, 通义千问, Kimi, 豆包, MiniMax, 智谱, Ollama 等</td><td>OpenAI, Anthropic, Google, DeepSeek, Ollama 等主流</td></tr>
+  <tr><th>OAuth 登录</th><td>✅ OpenAI, MiniMax<br>❌ Anthropic（封号风险）</td><td>✅ 多种 OAuth 方式</td></tr>
+  <tr><th>Embedding</th><td>✅ 可选配置（向量化记忆）</td><td>✅ 支持</td></tr>
+  <tr><th>语音</th><td>❌</td><td>✅ Talk Mode + 语音唤醒<br>macOS/iOS/Android</td></tr>
+  <tr><th>上下文压缩</th><td>✅ ContextRing 环形指示器<br>自动/手动压缩</td><td>✅ 动态管理</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">模型判断</div>
+  <p><span class="w-h">OpenHanako</span> 的 <strong>三模型分离架构</strong>是一个有意义的创新——用便宜的小模型处理日常摘要，用大模型做记忆编译，主对话用中端模型。这种分层设计在成本控制和响应速度上有优势。</p>
+  <p><span class="w-c">OpenClaw</span> 在模型支持的广度和语音能力上更全面，特别是 <strong>Talk Mode + 语音唤醒</strong> 是 Hanako 完全不具备的。</p>
+</div>
+
+<!-- Section 4: 技能系统 -->
+<h2 id="skills">4. 技能系统（Skills）</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>技能格式</th><td>SKILL.md + 文件夹</td><td>SKILL.md + 文件夹（兼容）</td></tr>
+  <tr><th>技能市场</th><td>ClawHub（clawhub.ai）<br>兼容社区技能</td><td>ClawHub（clawhub.ai）<br>+ openclaw/skills 官方仓库（3.1k Star）</td></tr>
+  <tr><th>安装方式</th><td>· 内置技能（skills2set）<br>· ClawHub 一键安装<br>· GitHub 仓库安装<br>· Agent 自编写<br>· <strong>兼容技能发现</strong>（v0.42.0）</td><td>· 内置技能<br>· ClawHub 安装<br>· npm 包安装<br>· Agent 自主搜索安装</td></tr>
+  <tr><th>Agent 自编写</th><td>✅ skill-creator 内置技能</td><td>✅ Agent 可自主搜索并安装</td></tr>
+  <tr><th>跨工具兼容</th><td><strong>✅ 自动发现</strong> Claude Code / Codex / Pi / OpenClaw 已安装的技能</td><td>OpenClaw 是原生生态，无此概念</td></tr>
+  <tr><th>安全机制</th><td>· 允许/禁止自编写<br>· GitHub 拉取开关<br>· Star 数门槛（默认 ≥100）<br>· ClawHub 安全审核</td><td>· 沙盒隔离<br>· 权限控制系统</td></tr>
+  <tr><th>热加载</th><td>✅ File watcher<br>运行时新增目录无需重启</td><td>✅ 支持</td></tr>
+  <tr><th>内置技能数</th><td>3 个（canvas-design, quiet-musing, skill-creator）</td><td>更多内置技能</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">技能系统判断</div>
+  <p>两者共享 ClawHub 技能生态，格式兼容。<span class="w-h">OpenHanako</span> 独有的 <strong>"兼容技能发现"</strong> 功能（v0.42.0）是一个巧妙的差异化——如果你同时装了 Claude Code 或 OpenClaw 的技能，Hanako 会自动识别并加载，相当于 <strong>"一个客户端吃掉所有技能生态"</strong>。</p>
+  <p><span class="w-c">OpenClaw</span> 的 ClawHub 生态更成熟（3.1k Star 的 skills 仓库 vs Hanako 的个人维护），技能数量和质量占优。</p>
+</div>
+
+<!-- Section 5: 记忆系统 -->
+<h2 id="memory">5. 记忆系统</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>存储后端</th><td>better-sqlite3 (WAL 模式)</td><td>文件系统 + 索引</td></tr>
+  <tr><th>衰减算法</th><td><strong>高斯衰减模型</strong><br>score × e^(-λ × t²)<br>约14天自然归零<br>命中后重置衰减起点</td><td>基于时间的优先级衰减<br>具体算法未公开</td></tr>
+  <tr><th>记忆分层</th><td>· 事实存储（Fact Store）<br>· 深度记忆（Deep Memory）<br>· 会话摘要（Session Summary）<br>· 置顶记忆（Pinned，永不衰减）<br>· 经验库（Experience）</td><td>· 短期记忆<br>· 长期记忆<br>· 基于语义搜索</td></tr>
+  <tr><th>置顶记忆</th><td>✅ 用户说"记住这个"后<br>内容直接注入上下文</td><td>✅ 类似机制</td></tr>
+  <tr><th>经验提取</th><td>✅ 自动从对话中提取<br>用户纠正 / 试错成功 / 行为指令</td><td>❌ 无独立经验系统</td></tr>
+  <tr><th>语义搜索</th><td>✅ memory-search.js<br>基于 Embedding 的语义检索</td><td>✅ 支持</td></tr>
+  <tr><th>Token 预算</th><td>memory.md 目标 2500 token<br>自动裁剪</td><td>动态管理</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">记忆系统判断</div>
+  <p><span class="w-h">OpenHanako</span> 在记忆系统上的投入明显更深。<strong>高斯衰减 + 命中重置 + 经验提取 + Token 预算控制</strong>，这套组合使得记忆行为更像人类——经常提起的事不会忘，不常提起的会自然淡出，犯过的错会记成经验避免重犯。</p>
+  <p>这是 OpenHanako 最有差异化价值的设计之一。如果你在意 Agent "是不是真的记得你说过的话"，Hanako 的记忆系统更值得信赖。</p>
+</div>
+
+<!-- Section 6: 人格与意识系统 -->
+<h2 id="persona">6. 人格与意识系统</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>人格定义</th><td><strong>三层分离设计</strong><br>① Yuan（源模板）— 意识框架格式<br>② Ishiki（意识文件）— 性格风格<br>③ Identity（身份文件）— 名字和身份</td><td>SOUL.md — 人格描述<br>IDENTITY.md — 身份描述<br>USER.md — 用户画像</td></tr>
+  <tr><th>预置人格</th><td>4 套：<br>· hanako（温柔 MOOD 系统）<br>· ming（冷静沉思系统）<br>· butter（柔和风格）<br>· en（英文风格）</td><td>自定义 SOUL.md<br>无预置模板</td></tr>
+  <tr><th>意识流机制</th><td><strong>每轮回复前强制生成</strong><br>四维度意识流：<br>Vibe / Sparks / Reflections / Will</td><td>❌ 无强制意识流<br>由 SOUL.md 自然影响回复风格</td></tr>
+  <tr><th>MOOD 区块</th><td>Agent 的"内心独白"<br>影响回复温度、语气、深度<br>不对用户直接展示</td><td>❌ 无此机制</td></tr>
+  <tr><th>自定义能力</th><td>✅ 每个维度独立可配置<br>支持完全自定义人格</td><td>✅ 自由编写 SOUL.md</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">人格系统判断</div>
+  <p>这是 <span class="w-h">OpenHanako</span> 最独特的设计，没有之一。<strong>MOOD 意识流系统</strong>让 Agent 在每次回复前先"想一遍"——感受、联想、反思、意图——然后再组织回复。这不是简单的 prompt engineering，而是一个结构化的内省层。</p>
+  <p>实际效果是：回复更有温度、更有层次感，偶尔会流露出"不确定性"和"内心拉扯"，更接近真人的交流体验。而 OpenClaw 的 SOUL.md 更像是一份静态的性格说明书。</p>
+  <p>⚠️ 这个设计有<strong>Token 成本</strong>——每轮多消耗 200-400 token。如果你纯粹追求效率和功能性，这是不必要的开销。</p>
+</div>
+
+<!-- Section 7: 多 Agent 协作 -->
+<h2 id="multiagent">7. 多 Agent 协作</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>多 Agent 数量</th><td>✅ 多 Agent 独立工作空间<br>每个 Agent 有独立书桌</td><td>✅ 多 Agent 路由<br>不同频道可路由到不同 Agent</td></tr>
+  <tr><th>Agent 间通信</th><td>· <strong>频道群聊</strong>（Channel）<br>· <strong>私信</strong>（DM，最多3轮）<br>· <strong>委派</strong>（Delegate，后台子任务）<br>· <strong>即时询问</strong>（Ask Agent）</td><td>· 频道消息<br>· 任务委派<br>· 事件广播</td></tr>
+  <tr><th>频道 Triage</th><td>✅ Agent 自动判断是否回复<br>被 @mention 则直接回复</td><td>有消息路由机制</td></tr>
+  <tr><th>委派模式</th><td><strong>后台隔离执行</strong><br>子任务在独立上下文中运行<br>不占用当前对话 token</td><td>支持后台任务</td></tr>
+  <tr><th>外部消息平台</th><td>Telegram ✅<br>飞书 ✅<br>QQ ✅</td><td>WhatsApp ✅ Telegram ✅ Slack ✅ Discord ✅ Google Chat ✅ Signal ✅ iMessage ✅ IRC ✅ Teams ✅ Matrix ✅ 飞书 ✅ LINE ✅ … <strong>20+</strong></td></tr>
+  <tr><th>语音控制</th><td>❌</td><td>✅ Talk Mode + 语音唤醒</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">多 Agent 判断</div>
+  <p><span class="w-c">OpenClaw 完胜</span>在频道接入范围上——20+ 消息平台 vs 3 个，差距悬殊。OpenClaw 本质上是一个<strong>消息网关</strong>，所有主流 IM 平台都能接入，一个 Agent 同时服务多个聊天入口。</p>
+  <p><span class="w-h">OpenHanako</span> 的委派机制（后台隔离执行、不占对话 token）设计更精细，适合复杂的多步骤任务拆解。但频道接入面的差距是硬伤。</p>
+</div>
+
+<!-- Section 8: 安全与沙盒 -->
+<h2 id="security">8. 安全与沙盒</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>应用层沙盒</th><td><strong>PathGuard 四级访问控制</strong><br>默认只能访问工作目录和用户文件</td><td>权限控制系统</td></tr>
+  <tr><th>OS 级沙盒</th><td>✅ macOS Seatbelt<br>✅ Linux Bubblewrap<br>✅ Windows Win32-Exec</td><td>沙盒策略未详细公开</td></tr>
+  <tr><th>PII 防护</th><td>✅ pii-guard.js<br>个人信息保护</td><td>未公开</td></tr>
+  <tr><th>DM 配对验证</th><td>❌</td><td>✅ 有安全验证机制</td></tr>
+  <tr><th>代码签名</th><td>❌ 未签名<br>（需手动绕过 Gatekeeper）</td><td>不适用（CLI 工具）</td></tr>
+  <tr><th>网络隧道</th><td>❌</td><td>✅ Tailscale 集成</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">安全判断</div>
+  <p><span class="w-h">OpenHanako</span> 在本地安全上做得更激进——<strong>OS 级沙盒</strong>（Seatbelt / Bubblewrap）意味着即使 Agent 被注入恶意指令，也无法突破系统级的访问限制。PathGuard 四级控制也是细致的设计。</p>
+  <p><span class="w-c">OpenClaw</span> 在网络安全上更成熟——Tailscale 集成、DM 配对验证、多平台安全适配，适合需要远程安全访问的场景。</p>
+</div>
+
+<!-- Section 9: 用户体验 -->
+<h2 id="ux">9. 用户体验特色</h2>
+<table>
+  <tr><th style="width:130px">维度</th><td class="tag-h">OpenHanako</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><th>交互界面</th><td>完整 Electron 桌面 GUI<br>拖拽文件、文件预览面板</td><td>终端 CLI + Web UI<br>无图形化文件操作界面</td></tr>
+  <tr><th>书桌系统</th><td><strong>✅ 独有功能</strong><br>每个 Agent 有独立书桌空间<br>支持拖拽、文件预览、便签（笺）<br>Agent 主动读取笺并执行</td><td>❌ 无此功能</td></tr>
+  <tr><th>Artifact 预览</th><td>✅ HTML / 可视化直接渲染</td><td>✅ Web UI 可渲染</td></tr>
+  <tr><th>Artifact 呈现</th><td>✅ present_files 工具<br>文件直接呈现在对话中</td><td>✅ 类似能力</td></tr>
+  <tr><th>通知系统</th><td>✅ 桌面弹窗通知</td><td>✅ 各平台通知</td></tr>
+  <tr><th>日记系统</th><td>✅ 内置日记模块</td><td>❌</td></tr>
+  <tr><th>Todo 管理</th><td>✅ 内置 TODO 工具</td><td>✅ 支持</td></tr>
+  <tr><th>浏览器自动化</th><td>✅ CDP 协议操控 Chrome/Chromium<br>截图、点击、输入、滚动</td><td>✅ CDP 协议<br>完整浏览器控制</td></tr>
+  <tr><th>定时任务</th><td>✅ Cron + Heartbeat 心跳巡检<br>独立定时任务存储</td><td>✅ Cron + Webhook</td></tr>
+  <tr><th>首次引导</th><td><strong>零配置引导向导</strong><br>选择语言 → 输入名字 → 连接模型</td><td>需手动配置 YAML</td></tr>
+</table>
+<div class="verdict">
+  <div class="label">用户体验判断</div>
+  <p><span class="w-h">OpenHanako</span> 的书桌+笺系统是<strong>真正差异化的交互创新</strong>——不只是聊天框，而是一个 Agent 和用户共享的异步工作空间。你可以写便签、拖文件，Agent 会主动去读并执行。这种交互更接近真实的工作搭档，而不是一个问答机器。</p>
+  <p><span class="w-c">OpenClaw</span> 的 Web UI 体验对于熟悉命令行的用户来说已经足够好，但对于普通用户，Hanako 的桌面 GUI + 零配置引导明显更友好。</p>
+</div>
+
+<!-- Section 10: 选型建议 -->
+<h2 id="summary">10. 选型建议与总结</h2>
+
+<h3>技术关系图谱</h3>
+<p style="margin:0.5rem 0 1rem;">了解两个项目的关系，先看底层：</p>
+<pre style="background:#12121a;border:1px solid #1e1e2e;border-radius:8px;padding:1rem 1.5rem;font-size:0.85rem;line-height:2;color:#e0e0e8;overflow-x:auto;margin:1rem 0;">
+Pi SDK (Mario Zechner / badlogic)
+  · npm: @mariozechner/pi-coding-agent
+  · 提供 read/bash/edit/write 工具和 session 管理
+  ·
+  ├── OpenClaw（openclaw/openclaw, 324k ⭐）
+  │     复用了 pi-mono 部分代码（models/tools）
+  │     自建 Agent Runtime
+  │     定位：多频道消息网关 + CLI 工具
+  │
+  └── OpenHanako（liliMozi/openhanako, 351 ⭐）
+        直接依赖 @mariozechner/pi-coding-agent npm 包
+        在 Pi SDK 之上构建完整桌面体验
+        定位：私人 AI 助理（桌面端）
+</pre>
+
+<h3>综合评分（仅供参照）</h3>
+<table>
+  <tr><th style="width:160px">维度</th><th class="tag-h">OpenHanako</th><th class="tag-c">OpenClaw</th><th>胜者</th></tr>
+  <tr><td>项目规模与生态</td><td>⭐</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>桌面 GUI 体验</td><td>⭐⭐⭐⭐⭐</td><td>⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>上手门槛（普通用户）</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>上手门槛（开发者）</td><td>⭐⭐⭐</td><td>⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>记忆系统深度</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>人格 / 意识系统</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>消息平台接入</td><td>⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>技能生态丰富度</td><td>⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>跨技能兼容性</td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>本地安全沙盒</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>语音能力</td><td>❌</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>服务器部署</td><td>❌</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>移动端支持</td><td>❌</td><td>⭐⭐⭐⭐⭐</td><td class="tag-c">OpenClaw</td></tr>
+  <tr><td>书桌 / 异步协作</td><td>⭐⭐⭐⭐⭐</td><td>❌</td><td class="tag-h">OpenHanako</td></tr>
+  <tr><td>活跃迭代速度</td><td>⭐⭐⭐⭐⭐（个人节奏快）</td><td>⭐⭐⭐⭐</td><td class="tag-h">OpenHanako</td></tr>
+</table>
+
+<h3>一句话总结</h3>
+<div class="verdict">
+  <div class="label">最终建议</div>
+  <p>把两个项目放在一起比，像在比较"个人电动轿车"和"企业级多车队管理系统"——两者都叫"车"，但解决的是完全不同的问题。</p>
+  <p><span class="w-h">选 OpenHanako</span>：你想要一个<strong>装在电脑里的私人助理</strong>，有记忆、有性格、安静地帮你做事，开箱即用，不需要折腾。</p>
+  <p><span class="w-c">选 OpenClaw</span>：你想要一个<strong>全平台的 AI 消息中枢</strong>，把 AI 接入所有聊天软件，或者你有技术能力在服务器上部署和管理。</p>
+  <p>两者并不互斥——如果你同时用 Claude Code、OpenClaw 和 Hanako，Hanako 的"兼容技能发现"甚至可以<strong>自动加载其他工具的技能</strong>，真正做到一个桌面用遍所有生态。</p>
+</div>
+
+<div class="footer">
+  <p>报告基于 GitHub 公开数据 · 源码分析 · 官方文档 · 截至 2026-03-19</p>
+  <p>OpenHanako: <a href="https://github.com/liliMozi/openhanako" style="color:#f472b6">github.com/liliMozi/openhanako</a></p>
+  <p>OpenClaw: <a href="https://github.com/openclaw/openclaw" style="color:#60a5fa">github.com/openclaw/openclaw</a></p>
+</div>
+
+</body>
+</html>
